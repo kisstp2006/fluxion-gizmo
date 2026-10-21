@@ -17,34 +17,11 @@
             .url = "git+https://github.com/kisstp2006/fluxion-debugdraw#418992ff8a14bff6ab919bf04c2594f25cd7decc",
             .hash = "fluxion_debugdraw-0.1.0--_MjkqEjAgDh0aaGz55CdTJWQY1WDsPEZBHA1BIuxodC",
         },
-
-        // The example's window, renderer and pictures, and nothing else's.
-        .fluxion_rhi = .{
-            .url = "git+https://github.com/kisstp2006/fluxion-rhi#453051a5d3c4e814fde813b56c624ce6f856821f",
-            .hash = "fluxion_rhi-0.1.0--pvwDwdlEwDHlfsCgn-ZPXr3_cozta_8BVECiPDRCReW",
-            .lazy = true,
-        },
-        .fluxion_shader = .{
-            .url = "git+https://github.com/kisstp2006/fluxion-shader#4dca49d7265ef9ade6396eaf8f51d7a37217ce9f",
-            .hash = "fluxion_shader-0.1.0-FqFMEkiaCABJ7uy1ukvQBRmNx3TJWkBmu0b0s5PPY_gO",
-            .lazy = true,
-        },
-        .fluxion_platform = .{
-            .url = "git+https://github.com/kisstp2006/fluxion-platform#34bf721edc2920c7dcee82fa3f0d832ea2408f08",
-            .hash = "fluxion_platform-0.1.0-WsOjUU_5GgBCl8D_Rx1doGGZ2oSla-aC0Y21jX9Q7pTs",
-            .lazy = true,
-        },
-        .fluxion_image = .{
-            .url = "git+https://github.com/kisstp2006/fluxion-image#9d017f7f82556b6f587121f3255f7ff0a5ec3e55",
-            .hash = "fluxion_image-0.1.0-fyJkdX63AgASTcyVbd034C0ZTGGM-0kDT_IGQuBilnF0",
-            .lazy = true,
-        },
     },
     .paths = .{
         "build.zig",
         "build.zig.zon",
         "src",
-        "examples",
         "README.md",
         "LICENSE",
     },

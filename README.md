@@ -148,18 +148,22 @@ exe_mod.addImport("fluxion_gizmo", gizmo.module("fluxion_gizmo"));
 [Fluxion Math](https://github.com/kisstp2006/fluxion-math) and Fluxion Debug
 Draw come with it, pinned to the commits fluxion-engine pins, and Debug Draw
 is asked for with the engine's own arguments: a program that has both gets
-one copy of each, so the engine's `app.debug` is a pen the gizmo takes. The
-example alone uses [Fluxion RHI](https://github.com/kisstp2006/fluxion-rhi),
-[Fluxion Shader](https://github.com/kisstp2006/fluxion-shader),
-[Fluxion Platform](https://github.com/kisstp2006/fluxion-platform) and
-[Fluxion Image](https://github.com/kisstp2006/fluxion-image), each `lazy`.
+one copy of each, so the engine's `app.debug` is a pen the gizmo takes.
 
 ## The example
 
+The example needs a GPU and a window, which are libraries above this one
+([Fluxion RHI](https://github.com/kisstp2006/fluxion-rhi),
+[Fluxion Shader](https://github.com/kisstp2006/fluxion-shader),
+[Fluxion Platform](https://github.com/kisstp2006/fluxion-platform) and
+[Fluxion Image](https://github.com/kisstp2006/fluxion-image)), so it is in
+[Fluxion Examples](https://github.com/kisstp2006/fluxion-examples):
+
 ```bash
-zig build example                     # Direct3D on Windows, OpenGL elsewhere
-zig build example -- --backend gl
-zig build example -- --capture plane.png --scene plane --tool box --pointer 767,298 --drag 820,270
+# in fluxion-examples
+zig build example-gizmo                     # Direct3D on Windows, OpenGL elsewhere
+zig build example-gizmo -- --backend gl
+zig build example-gizmo -- --capture plane.png --scene plane --tool box --pointer 767,298 --drag 820,270
 ```
 
 Three crates in space and three cards on a plane. Click one to pick it and
@@ -186,9 +190,10 @@ edge wins over its inside; an axis pointing at the camera is not drawn, and
 on a plane nothing leaves the plane. Every rule named there was checked by
 breaking it: each of 24 planted bugs fails the suite. The camera is held to
 itself across OpenGL, Direct3D and Vulkan conventions, the library is built
-for `wasm32-freestanding`, and the example's own tests draw every scene and
-tool through the renderer on the `none` backend and drag a crate through the
-demo's input.
+for `wasm32-freestanding`, and the example's own tests (in
+[Fluxion Examples](https://github.com/kisstp2006/fluxion-examples)) draw
+every scene and tool through the renderer on the `none` backend and drag a
+crate through the demo's input.
 
 ## What is not here
 
