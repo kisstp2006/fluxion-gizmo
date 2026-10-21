@@ -10,12 +10,12 @@
         // with the engine's arguments: a program with both gets one copy of
         // each, so a `Pen` from `app.debug` is the `Pen` a gizmo draws with.
         .fluxion_math = .{
-            .url = "git+https://github.com/kisstp2006/fluxion-math#8d9f67e4b03f996f2f05020075f9211663bfb45e",
-            .hash = "fluxion_math-0.2.1-dfpZBcsoGgC_vlBvxsP_nGWUFvzr5H62IJxFqveow68r",
+            .url = "git+https://github.com/kisstp2006/fluxion-math#255d0cfd94cdae5e78f4d03cf00deb3b289ebdbc",
+            .hash = "fluxion_math-0.2.2-dfpZBcQoGgBIb9SFA2TxBPVmu97XeNzxaT_38DGVbzLD",
         },
         .fluxion_debugdraw = .{
-            .url = "git+https://github.com/kisstp2006/fluxion-debugdraw#ea7841de707d3f1a824db083b49dd37a8bb5bc00",
-            .hash = "fluxion_debugdraw-0.2.0--_MjkhzxAQAdHNYPyBOKNxhb5Q_n_0gdP_-N2eSx_InG",
+            .url = "git+https://github.com/kisstp2006/fluxion-debugdraw#d31aa38cffb8eb509f73abbbd3735c6ba788fe0b",
+            .hash = "fluxion_debugdraw-0.2.1--_MjkhzxAQAtwJXwdy1bUJeSltNsO2DmTxxZ3uBIAWFv",
         },
     },
     .paths = .{
