@@ -39,7 +39,7 @@ pub fn build(b: *std.Build) void {
 /// not compile there fails the suite.
 fn wasmCheck(b: *std.Build) *std.Build.Step.Compile {
     const target = b.resolveTargetQuery(.{ .cpu_arch = .wasm32, .os_tag = .freestanding });
-    const optimize: std.builtin.OptimizeMode = .ReleaseSmall;
+    const optimize: std.lang.Optimize = .small;
     const math = b.dependency("fluxion_math", .{ .target = target, .optimize = optimize }).module("fluxion_math");
     const debugdraw = b.dependency("fluxion_debugdraw", .{ .target = target, .optimize = optimize }).module("fluxion_debugdraw");
 

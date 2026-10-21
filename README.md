@@ -3,7 +3,7 @@
 Handles in a picture for the pointer to drag - arrows, rings and boxes that
 move, turn and scale things, in 2D and in 3D - drawn with
 [Fluxion Debug Draw](https://github.com/kisstp2006/fluxion-debugdraw). For
-Zig 0.16.
+Zig 0.17.
 
 | | |
 | --- | --- |

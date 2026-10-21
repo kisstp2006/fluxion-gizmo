@@ -3,7 +3,7 @@
 .{
     .name = .fluxion_gizmo,
     .version = "0.1.0",
-    .minimum_zig_version = "0.16.0",
+    .minimum_zig_version = "0.17.0",
     .fingerprint = 0x8fc656d18c632f,
     .dependencies = .{
         // Pinned at the commits fluxion-engine pins, and debugdraw asked for

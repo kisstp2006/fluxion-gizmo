@@ -45,7 +45,7 @@ pub const Id = enum(u64) {
     pub fn of(value: anytype) Id {
         var hasher: std.hash.Wyhash = .init(0);
         std.hash.autoHashStrat(&hasher, value, .Deep);
-        return @enumFromInt(hasher.final());
+        return @fromBackingInt(hasher.final());
     }
 };
 
@@ -343,7 +343,7 @@ fn offer(self: *Gizmo, key: Key, rank: Rank, distance: f32) void {
     const frame = self.frame orelse return;
     if (!frame.hover or self.drag != null or !(distance <= self.style.reach)) return;
     if (self.best) |best| {
-        const better = @intFromEnum(rank) < @intFromEnum(best.rank) or
+        const better = @backingInt(rank) < @backingInt(best.rank) or
             (rank == best.rank and distance <= best.distance);
         if (!better) return;
     }
