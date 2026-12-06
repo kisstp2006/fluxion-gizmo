@@ -180,6 +180,8 @@ pictures above are that.
 
 ## Tests
 
+`zig build bench [-- --out gizmo.json]` times a frame of gizmos: drawing, hovering and dragging.
+
 `zig build test` runs the library's suite with no window and no GPU: frames
 are scripted - a pointer, a button - against a canvas, and what they did to
 a value is checked. Every tool and handle is dragged, in space or on a plane,

@@ -26,6 +26,38 @@ pub fn build(b: *std.Build) void {
     })).step);
     test_step.dependOn(&wasmCheck(b).step);
 
+    // zig build bench [-- --out gizmo.json]: a frame of gizmos - drawing,
+    // hovering, dragging - timed. Always optimised, the library and what it
+    // draws with too: a debug build's timings say nothing.
+    const bench_optimize: std.lang.Optimize = if (optimize == .debug) .fast else optimize;
+    const bench_math = b.dependency("fluxion_math", .{ .target = target, .optimize = bench_optimize }).module("fluxion_math");
+    const bench_debugdraw = b.dependency("fluxion_debugdraw", .{ .target = target, .optimize = bench_optimize }).module("fluxion_debugdraw");
+    const bench_lib = b.createModule(.{
+        .root_source_file = b.path("src/root.zig"),
+        .target = target,
+        .optimize = bench_optimize,
+        .imports = &.{
+            .{ .name = "fluxion_math", .module = bench_math },
+            .{ .name = "fluxion_debugdraw", .module = bench_debugdraw },
+        },
+    });
+    const bench = b.addExecutable(.{
+        .name = "fluxion-gizmo-bench",
+        .root_module = b.createModule(.{
+            .root_source_file = b.path("bench/bench.zig"),
+            .target = target,
+            .optimize = bench_optimize,
+            .imports = &.{
+                .{ .name = "fluxion_gizmo", .module = bench_lib },
+                .{ .name = "fluxion_debugdraw", .module = bench_debugdraw },
+                .{ .name = "fluxion_math", .module = bench_math },
+            },
+        }),
+    });
+    const run_bench = b.addRunArtifact(bench);
+    run_bench.addPassthruArgs();
+    b.step("bench", "Time a frame of gizmos: drawing, hovering and dragging").dependOn(&run_bench.step);
+
     const docs_lib = b.addLibrary(.{ .name = "fluxion-gizmo", .root_module = mod });
     const install_docs = b.addInstallDirectory(.{
         .source_dir = docs_lib.getEmittedDocs(),
