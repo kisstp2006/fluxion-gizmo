@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: BSD-2-Clause
+// SPDX-License-Identifier: MIT OR Apache-2.0
 
 //! Handles for the pointer to drag, drawn with a debugdraw pen. One per
 //! view: it keeps what the pointer is over and what it drags from one frame

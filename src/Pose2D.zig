@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: BSD-2-Clause
+// SPDX-License-Identifier: MIT OR Apache-2.0
 
 //! Where a thing is on a plane, which way it is turned and how big it is.
 //! `rotation` turns `+x` towards `+y`: clockwise on a screen whose `y` points

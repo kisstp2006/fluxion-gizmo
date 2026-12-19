@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: BSD-2-Clause
+// SPDX-License-Identifier: MIT OR Apache-2.0
 
 //! Fluxion Gizmo - handles in a picture for the pointer to drag: arrows,
 //! rings and boxes that move, turn and scale things, in 2D and in 3D, drawn

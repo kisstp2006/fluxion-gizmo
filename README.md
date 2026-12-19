@@ -213,5 +213,5 @@ crate through the demo's input.
 
 ## Licence
 
-BSD-2-Clause, the third rung of [the ladder](../licensing/README.md), beside
-fluxion-debugdraw, which it draws with.
+MIT OR Apache-2.0, at your option: see [LICENSE-MIT](LICENSE-MIT) and
+[LICENSE-APACHE](LICENSE-APACHE), as for fluxion-debugdraw, which it draws with.

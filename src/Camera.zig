@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: BSD-2-Clause
+// SPDX-License-Identifier: MIT OR Apache-2.0
 
 //! The camera as a gizmo needs it, read from the matrix the renderer draws
 //! with: where a point lands in pixels, the ray under a pixel, and how much
