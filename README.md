@@ -197,7 +197,53 @@ for `wasm32-freestanding`, and the example's own tests (in
 every scene and tool through the renderer on the `none` backend and drag a
 crate through the demo's input.
 
+## In C#
+
+`Code/Gizmo/Managed/Fluxion.Gizmo.csproj` is the same idea written in C# for the engine's editor: pure
+mathematics on `System.Numerics`, with no window and no renderer. It drags many things at once, resizes a box in
+space, snaps to a grid, has small handles for a component's fields and a compass that shows and turns the camera.
+
+```csharp
+using Fluxion.Gizmos;
+
+readonly Gizmo gizmo = new();   // one for each view, kept between frames
+
+// Every frame the view is drawn, and every time the button goes down or up:
+gizmo.Begin(GizmoView.Space(view, projection, width, height), new GizmoPointer(pointer, buttonDown, Cancel: escape));
+
+var moved = gizmo.Transform(things, new() { Tool = GizmoTool.Move, Steps = new(Move: 0.25f) }, id: selection);
+if (moved.Changed) { /* write moved.Places of the topmost things */ }
+if (moved.Phase == GizmoPhase.Finished) { /* one undo step, from moved.Before to moved.Places */ }
+
+var range = gizmo.Range(lampId, lampPlace, lampWay, lamp.Range, new("Range", " m", Least: 0.1f));
+if (range.Changed) lamp.Range = range.Value;
+
+var look = gizmo.Compass(compassId, new(width - 40, 40));
+
+gizmo.End();
+
+foreach (var mark in gizmo.Marks) { /* a line from A to B when mark.IsLine, else the triangle A, B, C */ }
+foreach (var label in gizmo.Labels) { /* a letter of the compass */ }
+if (gizmo.Text.Length > 0) { /* write it at gizmo.TextAt */ }
+if (!gizmo.WantsPointer) { /* the press is the view's: pick something */ }
+```
+
+- Everything on the screen is in pixels; `GizmoStyle.Scale` is the interface's scale.
+- Give each handle an id of its own, and call everything that has handles in every frame, also during a drag. Give
+  `Transform` another id when other things are picked.
+- A drag is worked out from where it began. `Cancelled` gives the first values back to the last bit: write them.
+- When `WasDropped` is true after `End`, what was dragged was no longer named: close its undo step.
+- Write only the topmost things' places. A `GizmoThing` that another picked one carries follows by itself. For a thing
+  with a parent, `GizmoPlace.Inside` gives the local place.
+- A press on the inside of a `Box` belongs to the box. If it finishes with nothing changed it was a click, and may pick.
+- A cone's angle is from its middle to its edge, as a spot light's in the engine.
+
+`dotnet run -c Release --project UnitTests/GizmoTest/Fluxion.Gizmo.Tests` drags every handle thousands of times with
+a made-up pointer. Followed by `-- picture <folder>` it draws them into a PNG, and by `-- speed` it times a frame.
+
 ## What is not here
+
+In the Zig library; the C# one has all of these but turning freely and touch.
 
 - **Turning freely.** No trackball inside the rings; a turn is about an axis
   or about the view.
