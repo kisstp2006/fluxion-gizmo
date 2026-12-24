@@ -65,8 +65,7 @@ internal static class FieldTests
             }
 
             var cone = new GizmoCone(size, random.Between(0.3f, 2.5f));
-            var angle = random.Between(0.1f, 3);
-            Vector3 toward = random.Next(2) == 0 ? way : Vector3.Normalize(way * 0.1f + Vector3.UnitY), side = default;
+            var toward = random.Next(2) == 0 ? way : Vector3.Normalize(way * 0.1f + Vector3.UnitY);
             // The rim's dot is where the drawn cone says.
             var probe = new Gizmo();
             probe.Begin(view, new(default, false));
@@ -75,7 +74,6 @@ internal static class FieldTests
             var dots = probe.Marks.ToArray().Where(mark => !mark.IsLine && mark.Color.R == 255).Select(mark => mark.A).Distinct().ToArray();
             if (dots.Length < 2) continue;
             var rim = dots[0];
-            var ray = view.UnitsPerPixel(middle);
             if (Drag(view, cone, GizmoPart.Angle, rim, Pixel(view, middle + toward * size * 0.5f), cancel, (gizmo, value) => gizmo.Cone(1, middle, toward, value, field, field with { Most = MathF.PI })) is { } narrowed)
             {
                 Test.That(narrowed.Reach == cone.Reach && narrowed.Angle >= 0 && narrowed.Angle <= MathF.PI, "the rim changes the width alone");
@@ -87,7 +85,6 @@ internal static class FieldTests
                 Test.Near(reached.Reach, wanted, near, "with the pointer");
                 reaches++;
             }
-            _ = (side, ray, angle);
         }
         Test.That(Math.Min(Math.Min(radii, ranges), Math.Min(angles, reaches)) > Drags / 5, $"too few drags: {radii} {ranges} {angles} {reaches}");
     }
@@ -101,13 +98,8 @@ internal static class FieldTests
         Vector3 Rim(double half) => new((float)Math.Sin(half) * 3, (float)-Math.Cos(half) * 3 + 1, 0);
         var wider = Drag(view, cone, GizmoPart.Angle, Pixel(view, Rim(Math.PI / 6)), Pixel(view, Rim(0.79)), false, (gizmo, value) => gizmo.Cone(1, new(0, 1, 0), -Vector3.UnitY, value, reach, steps));
         Test.Near(wider!.Value.Angle, Math.PI / 2, 1e-5, "ninety degrees, on a step of five");
-        var text = "";
-        Drag(view, cone, GizmoPart.Reach, Pixel(view, new(0, -2, 0)), Pixel(view, new(0, -8.6f, 0)), false, (gizmo, value) =>
-        {
-            text = gizmo.Text.Length > 0 ? gizmo.Text : text;
-            var answer = gizmo.Cone(1, new(0, 1, 0), -Vector3.UnitY, value, reach, steps);
-            return answer;
-        });
+        var longer = Drag(view, cone, GizmoPart.Reach, Pixel(view, new(0, -2, 0)), Pixel(view, new(0, -8.6f, 0)), false, (gizmo, value) => gizmo.Cone(1, new(0, 1, 0), -Vector3.UnitY, value, reach, steps));
+        Test.That(longer!.Value.Reach == 9.5f, $"nine and a half, on a step of a half, not {longer.Value.Reach}");
         var dial = Drag(view, 0f, GizmoPart.Angle, new(640 + 93 * 0.6f, 360), new(640, 360 - 93 * 0.6f), false, (gizmo, value) => gizmo.Angle(1, default, Vector3.UnitZ, Vector3.UnitX, value, steps));
         Test.Near(dial!.Value, Math.PI / 2, 1e-5, "a dial's quarter turn");
     }

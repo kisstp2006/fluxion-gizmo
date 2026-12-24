@@ -278,6 +278,23 @@ internal static class DragTests
         Test.Near(pair[1].Position, new(210, 50, 0), 1e-3, "twice as far from the held side");
         Test.Near(pair[1].Scale, new(1, 2, 1), 1e-3, "and twice as long along the world's x, which is its own y");
         Test.Near(pair[0].Scale, new(2, 1, 1), 1e-3, "as the other along its x");
+        // The box round several goes with them, moved and turned.
+        pair.Release(default);
+        pair.Things = [.. two];
+        float Left() => pair.Gizmo.Marks.ToArray().Min(mark => mark.A.X);
+        Test.That(pair.Press(pair.Pixel(new(50, 40, 0)), GizmoPart.Inside), "the inside is found");
+        var left = Left();
+        pair.Frame(pair.Pixel(new(80, 30, 0)), true);
+        Test.Near(pair[1].Position, new(130, 40, 0), 1e-3, "all are moved");
+        Test.Near(Left() - left, 60, 0.01, "and the box with them");
+        pair.Release(default);
+        pair.Things = [.. two];
+        var zone = pair.Pixel(new(110, 60, 0)) + new Vector2(9);
+        Test.That(pair.Press(zone, GizmoPart.Around), "the zone outside a corner is found");
+        var centre = pair.Pixel(new(50, 25, 0));
+        pair.Frame(centre - (zone - centre), true);
+        Test.Near(pair[0].Position, new(100, 50, 0), 1e-3, "half a turn about the middle of the box");
+        Test.Near(Left(), left, 0.5, "which takes the box onto itself");
     }
 
     /// <summary>A side in space, on the world's grid.</summary>
