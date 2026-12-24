@@ -337,7 +337,11 @@ public sealed partial class Gizmo
             if (scales) DrawCube(new(id, GizmoPart.ScaleX + axis), rig, axis, all ? CubeBesideOthers : 1, !all);
             if (moves) DrawArrow(new(id, GizmoPart.MoveX + axis), rig, axis, all ? ArrowBesideOthers : 1);
         }
-        if (moves && every) Dot(new(id, GizmoPart.MoveView), rig.Middle, Style.Handle);
+        if (moves && every)
+        {
+            Dot(new(id, GizmoPart.MoveView), rig.Middle, Style.Handle);
+            if (_pointer.OnThing) Offer(new(id, GizmoPart.MoveView), Rank.Zone, 0);
+        }
         else if (scales && every) Dot(new(id, GizmoPart.ScaleAll), rig.Middle, Style.Handle, square: true);
     }
 

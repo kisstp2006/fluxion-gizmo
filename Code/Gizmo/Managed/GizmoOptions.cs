@@ -59,7 +59,8 @@ public readonly record struct GizmoSettings()
 /// <param name="Cancel">Puts back what is being dragged: Esc.</param>
 /// <param name="Uniform">Scales every axis together, and keeps a box's shape.</param>
 /// <param name="Centered">Grows a box about its middle.</param>
-public readonly record struct GizmoPointer(Vector2 At, bool Down, bool Over = true, bool Cancel = false, bool Uniform = false, bool Centered = false);
+/// <param name="OnThing">The pointer is on what is to be moved, which then moves it wherever no handle is nearer.</param>
+public readonly record struct GizmoPointer(Vector2 At, bool Down, bool Over = true, bool Cancel = false, bool Uniform = false, bool Centered = false, bool OnThing = false);
 
 /// <summary>What a drag of one of the small handles changes: its name and unit as written beside the pointer, its step
 /// and its limits. All are in the value's own measure, and in radians for an angle. A value lands on a multiple of the
