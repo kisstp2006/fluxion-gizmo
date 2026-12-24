@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>Fluxion.Gizmos</RootNamespace>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <IsAotCompatible>true</IsAotCompatible>
+    <PackageId>Fluxion.Gizmo</PackageId>
+    <Version>0.1.0</Version>
+    <Description>Handles for the pointer to drag, in 2D and 3D: they move, turn, scale and resize things and say which lines and triangles to draw. Pure mathematics, no window and no renderer.</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <Using Include="System.Numerics" />
+    <InternalsVisibleTo Include="Fluxion.Gizmo.Tests" />
+  </ItemGroup>
+</Project>
