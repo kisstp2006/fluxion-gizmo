@@ -16,14 +16,18 @@ internal static class Pictures
         var flat = GizmoView.Flat(0, 0, 1, 1, 0, Cell, Cell);
         var thing = GizmoPlace.At(default);
         var card = GizmoPlace.Flat(default, 0.3f, Vector2.One);
-        var cream = new GizmoField("Reach", " m") { Color = GizmoColor.Hex(0xFFDF9E) };
+        var cream = new GizmoField("Reach", " m") { Color = GizmoColor.Hex(0xFFDDA6) };
         var box = GizmoBox.Around(default, Vector3.One);
         var sheet = GizmoBox.Flat(new(-80, -50), new(80, 50));
         Vector2 none = new(-100), middle = new(Cell / 2);
         Action<Gizmo> Tool(GizmoPlace place, GizmoTool tool, GizmoBox? round = null) => gizmo => gizmo.Transform([new(place)], new() { Tool = tool, Box = round });
         (GizmoView View, Vector2 From, Vector2 To, Action<Gizmo> Say)[] cells =
         [
-            (space, none, none, Tool(thing, GizmoTool.Move)),
+            (space, none, none, gizmo =>
+            {
+                gizmo.Transform([new(thing)], new());
+                gizmo.Compass(9, new(270, 50));
+            }),
             (space, space.PixelOf(new(0, 1, 0))!.Value, none, Tool(thing, GizmoTool.Move)),
             (space, space.PixelOf(new(1, 0, 0))!.Value, space.PixelOf(new(1.8f, 0, 0))!.Value, Tool(thing, GizmoTool.Move)),
             (space, none, none, Tool(thing, GizmoTool.All)),
@@ -33,7 +37,7 @@ internal static class Pictures
             (space, none, none, Tool(thing, GizmoTool.Box, box)),
             (flat, none, none, Tool(card, GizmoTool.Move)),
             (flat, none, none, Tool(card, GizmoTool.Box, sheet)),
-            (space, none, none, gizmo => gizmo.Cone(1, new(0, 1.8f, 0), -Vector3.UnitY, new(3.4f, 0.75f), cream, cream)),
+            (space, none, none, gizmo => gizmo.Cone(1, new(0, 1.8f, 0), -Vector3.UnitY, new(3.4f, 0.375f), cream, cream)),
             (space, none, none, gizmo =>
             {
                 gizmo.Radius(1, default, 1.6f, cream);

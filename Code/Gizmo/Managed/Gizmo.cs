@@ -42,6 +42,10 @@ public sealed partial class Gizmo
 
     public bool IsDragging => _drag != null;
 
+    /// <summary>After <see cref="End"/>: a drag that had begun ended this frame without a last answer, for what it dragged
+    /// was not named or not as many as before. What it did last stands, so close its undo step.</summary>
+    public bool WasDropped { get; private set; }
+
     /// <summary>After <see cref="End"/>: the pointer's press belongs to a handle, so the view picks nothing with
     /// it.</summary>
     public bool WantsPointer => Active != null;
@@ -68,18 +72,20 @@ public sealed partial class Gizmo
         if (_pressed) (_press, _pressView) = (pointer.At, view);
         _wasDown = pointer.Down;
         _nearest = null;
-        _dragSeen = false;
+        _dragSeen = WasDropped = false;
         _marks.Clear();
         _tints.Clear();
         _said.Clear();
         _readings.Clear();
+        _labels.Clear();
     }
 
     /// <summary>Settles what the pointer is on, starts dragging it if it was pressed, and colours the marks. A drag
     /// whose handle was not named this frame is dropped.</summary>
     public void End()
     {
-        if (_drag != null && (!_dragSeen || !_pointer.Down || _pointer.Cancel)) _drag = null;
+        if (!_dragSeen) Abandon();
+        if (!_pointer.Down || _pointer.Cancel) _drag = null;
         if (_drag == null && _pressed && !_pointer.Cancel && _nearest is { } pressed) _drag = new Drag { Handle = pressed.Handle };
         Active = _drag?.Handle ?? _nearest?.Handle;
         for (var at = 0; at < _marks.Count; at++) _marks[at] = _marks[at] with { Color = Shown(_tints[at]) };
@@ -93,7 +99,7 @@ public sealed partial class Gizmo
     private GizmoColor Shown(in Tint tint)
     {
         var hot = Active == tint.Of && tint.Turns;
-        var other = _drag is { } drag && drag.Handle.Id == tint.Of.Id && drag.Handle != tint.Of && tint.Of.Part != GizmoPart.None;
+        var other = _drag is { } drag && drag.Handle.Id == tint.Of.Id && drag.Handle != tint.Of && tint.Of.Part is not GizmoPart.None and < GizmoPart.LookX;
         return (hot ? Style.Hot : tint.Color).Shown(tint.Light, tint.Alpha * (other ? Style.Others : 1));
     }
 
@@ -138,7 +144,16 @@ public sealed partial class Gizmo
         return (float)(share * share * (3 - 2 * share));
     }
 
-    private static double Stepped(double value, double step) => step > 0 ? Math.Round(value / step, MidpointRounding.AwayFromZero) * step : value;
+    /// <summary>The nearest multiple of a step. A step of 0.1 is taken for a tenth, not for the float next to it, so that
+    /// what is written into a file is 1.3 and not 1.3000001.</summary>
+    private static double Stepped(double value, float step)
+    {
+        const int decimals = 6;
+        if (!(step > 0)) return value;
+        var exact = Math.Round((double)step, decimals);
+        if ((float)exact != step) exact = step;
+        return Math.Round(value / exact, MidpointRounding.AwayFromZero) * exact;
+    }
 
     /// <summary>Decimals that tell one pixel of a drag from the next, or one step.</summary>
     private int DecimalsFor(Exact3 at, float step)

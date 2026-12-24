@@ -113,9 +113,8 @@ public sealed partial class Gizmo
         Triangle(a, c, d, tint);
     }
 
-    private void Disc(Vector2 middle, float radius, in Tint tint)
+    private void Disc(Vector2 middle, float radius, in Tint tint, int pieces = 20)
     {
-        const int pieces = 20;
         radius *= Style.Scale;
         var before = middle + new Vector2(radius, 0);
         for (var piece = 1; piece <= pieces; piece++)

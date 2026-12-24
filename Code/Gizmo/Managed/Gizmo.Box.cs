@@ -64,8 +64,9 @@ public sealed partial class Gizmo
 
     /// <summary>The first box with its pulled sides where the pointer has taken them, and those across from them, or
     /// the middle, held where they were.</summary>
-    private GizmoBox Reshaped(Drag drag, float step, bool toGrid, bool centered)
+    private GizmoBox Reshaped(Drag drag, in GizmoField field, bool toGrid, bool centered)
     {
+        var step = field.Step;
         const double straight = 0.99999;
         var (box, frame, pull) = (drag.Box, drag.Frame, PullOf(drag.Handle.Part));
         var moved = drag.Way == Way.Plane ? Slid(drag) : drag.Axis * Travelled(drag);
@@ -93,6 +94,12 @@ public sealed partial class Gizmo
                 if (pull[axis] != 0 && size[axis] != 0 && Math.Abs(grown[axis] / size[axis]) > Math.Abs(most)) most = grown[axis] / size[axis];
             }
             grown = size * most;
+        }
+        for (var axis = 0; axis < 3; axis++)
+        {
+            if (grown[axis] == 0) continue;
+            var scale = Math.Abs(GizmoPlace.NotNought(frame.Scale[axis]));
+            grown = grown.With(axis, Math.Max(Math.Min(size[axis] + grown[axis], field.Most / scale), field.Least / scale) - size[axis]);
         }
         Exact3 low = box.Low, high = box.High;
         for (var axis = 0; axis < 3; axis++)

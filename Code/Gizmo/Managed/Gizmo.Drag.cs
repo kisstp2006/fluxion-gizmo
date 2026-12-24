@@ -35,6 +35,9 @@ public sealed partial class Gizmo
         public Exact3 Value;
         public double Number, Second;
         public Exact3 Side;
+        /// <summary>Of the compass: how far the camera has been told of, and whether it is more than a click.</summary>
+        public Vector2 Last;
+        public bool Wandered;
     }
 
     private Drag? DragOf(long id, GizmoPart first, GizmoPart last)
@@ -44,8 +47,13 @@ public sealed partial class Gizmo
         return drag;
     }
 
-    /// <summary>A press that met nothing it could follow.</summary>
-    private void Abandon() => _drag = null;
+    /// <summary>For a press that met nothing it could follow, and a drag whose things are gone.</summary>
+    private void Abandon()
+    {
+        // A fresh one has told nobody anything yet.
+        WasDropped |= _drag is { Fresh: false };
+        _drag = null;
+    }
 
     private GizmoPhase PhaseOf(Drag drag)
     {

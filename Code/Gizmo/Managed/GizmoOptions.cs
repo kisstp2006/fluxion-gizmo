@@ -29,7 +29,7 @@ public enum GizmoAxes { None = 0, X = 1, Y = 2, Z = 4, All = X | Y | Z }
 /// <param name="Turn">Radians.</param>
 /// <param name="Scale">A share of the size the drag began with.</param>
 /// <param name="ToGrid">Along the world's axes the pivot lands on a multiple of <paramref name="Move"/>, not a whole
-/// number of steps from where it began.</param>
+/// number of steps from where it began. Along a turned thing's own axes there is no grid.</param>
 public readonly record struct GizmoSteps(float Move = 0, float Turn = 0, float Scale = 0, bool ToGrid = false);
 
 public readonly record struct GizmoSettings()
@@ -62,7 +62,8 @@ public readonly record struct GizmoSettings()
 public readonly record struct GizmoPointer(Vector2 At, bool Down, bool Over = true, bool Cancel = false, bool Uniform = false, bool Centered = false);
 
 /// <summary>What a drag of one of the small handles changes: its name and unit as written beside the pointer, its step
-/// and its limits.</summary>
+/// and its limits. All are in the value's own measure, and in radians for an angle. A value lands on a multiple of the
+/// step; a box grows by whole steps, and its limits are those of its sides' lengths; a point has no limits.</summary>
 public readonly record struct GizmoField(string Label = "", string Unit = "", float Step = 0, float Least = 0, float Most = float.MaxValue)
 {
     /// <summary>The handle's own colour; <see cref="GizmoStyle.Handle"/> when it is not given.</summary>
@@ -100,6 +101,8 @@ public enum GizmoPart
     /// <summary>Just outside a box's corners, where a drag turns it.</summary>
     Around,
     Point, Radius, Reach, Angle,
+    /// <summary>The compass's balls, and the plate they are on.</summary>
+    LookX, LookY, LookZ, LookAround,
 }
 
 /// <summary>What the pointer is on or drags.</summary>

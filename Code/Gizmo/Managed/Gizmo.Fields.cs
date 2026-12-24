@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
 namespace Fluxion.Gizmos;
 
-/// <summary>How far a cone goes and how wide it is, from side to side, in radians.</summary>
+/// <summary>How far a cone goes, along its side as along its middle, and how wide it is: from its middle to its edge, in
+/// radians.</summary>
 public readonly record struct GizmoCone(float Reach, float Angle);
 
 /// <summary>The small handles for a component's own fields. Each has an id of its own, given by the program, and
@@ -35,7 +36,7 @@ public sealed partial class Gizmo
 
     private bool Untouched(Drag drag) => _pointer.Cancel || IsStill(drag);
 
-    private static Exact3 SteppedAcross(Drag drag, Exact3 slid, double step, bool onPlane)
+    private static Exact3 SteppedAcross(Drag drag, Exact3 slid, float step, bool onPlane)
     {
         const double straight = 0.99999;
         if (step <= 0) return slid;
@@ -54,7 +55,7 @@ public sealed partial class Gizmo
     }
 
     /// <summary>A number worked out from what it was, on its step and inside its limits.</summary>
-    private static float Kept(double value, in GizmoField field) => (float)Math.Clamp(Stepped(value, field.Step), field.Least, field.Most);
+    private static float Kept(double value, in GizmoField field) => (float)Math.Max(Math.Min(Stepped(value, field.Step), field.Most), field.Least);
 
     /// <summary>A line with a dot at its end: how far something reaches from <paramref name="origin"/>.</summary>
     public GizmoAnswer<float> Range(long id, Vector3 origin, Vector3 direction, float reach, in GizmoField field)
@@ -187,7 +188,7 @@ public sealed partial class Gizmo
             else
             {
                 before = new((float)widening.Second, (float)widening.Number);
-                now = Untouched(widening) ? before : before with { Angle = Math.Min(Kept(WidthOf(widening, way), angle), MathF.Tau) };
+                now = Untouched(widening) ? before : before with { Angle = Math.Min(Kept(WidthOf(widening, way), angle), MathF.PI) };
                 (phase, part) = (PhaseOf(widening), GizmoPart.Angle);
             }
         }
@@ -195,7 +196,7 @@ public sealed partial class Gizmo
         if (!_open) return new(phase, part, now, before, changed);
 
         var (color, none, side) = (reach.Color ?? Style.Handle, new GizmoHandle(id, GizmoPart.None), SideOf(_view, tip, way));
-        var (sine, cosine) = Math.SinCos(now.Angle / 2.0);
+        var (sine, cosine) = Math.SinCos(now.Angle);
         var middle = tip + way * (now.Reach * cosine);
         var line = Plain(none, color, 0.9f);
         Draw(Ring.Whole(middle, way, now.Reach * sine), FieldLine, line);
@@ -218,7 +219,7 @@ public sealed partial class Gizmo
     private bool GrabRim(Drag drag, Exact3 tip, Exact3 way, GizmoCone cone)
     {
         var side = SideOf(_pressView, tip, way);
-        var (sine, cosine) = Math.SinCos(cone.Angle / 2.0);
+        var (sine, cosine) = Math.SinCos(cone.Angle);
         var middle = tip + way * (cone.Reach * cosine);
         double AwayFrom(Exact3 at) => _pressView.PixelOf((Vector3)at) is { } pixel ? Vector2.Distance(pixel, _press) : double.MaxValue;
         if (AwayFrom(middle - side * (cone.Reach * sine)) < AwayFrom(middle + side * (cone.Reach * sine))) side = -side;
@@ -231,17 +232,16 @@ public sealed partial class Gizmo
 
     private double WidthOf(Drag drag, Exact3 way)
     {
-        var half = drag.Number / 2;
         if (drag.Way == Way.Line)
         {
-            var (sine, cosine) = Math.SinCos(half);
+            var (sine, cosine) = Math.SinCos(drag.Number);
             var outward = Math.Max(0, drag.Second * sine + Travelled(drag));
-            return 2 * Math.Atan2(outward, Math.Max(drag.Second * cosine, drag.Second * LeastFactor));
+            return Math.Atan2(outward, Math.Max(drag.Second * cosine, drag.Second * LeastFactor));
         }
         var met = drag.Met + Slid(drag) - drag.Origin;
         double From(Exact3 at) => Math.Atan2(Exact3.Dot(at, drag.Side), Exact3.Dot(at, way));
         var turned = Math.IEEERemainder(From(met) - From(drag.Met - drag.Origin), Math.Tau);
-        return 2 * Math.Clamp(half + turned, 0, Math.PI);
+        return Math.Clamp(drag.Number + turned, 0, Math.PI);
     }
 
     private void SayAngle(GizmoHandle handle, double radians, in GizmoField field)
@@ -293,7 +293,7 @@ public sealed partial class Gizmo
             if (drag.Fresh && !GrabBox(drag)) Abandon();
             else
             {
-                var now = Untouched(drag) ? drag.Box : Reshaped(drag, field.Step, false, centered || _pointer.Centered);
+                var now = Untouched(drag) ? drag.Box : Reshaped(drag, field, false, centered || _pointer.Centered);
                 answer = new(PhaseOf(drag), drag.Handle.Part, now, drag.Box, now != box);
             }
         }

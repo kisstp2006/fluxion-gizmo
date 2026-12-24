@@ -48,13 +48,13 @@ internal static class DragTests
     {
         var random = new Random(2);
         var done = 0;
-        float[] steps = [0.25f, 0.5f, 1, 0.1f];
+        double[] steps = [0.25, 0.5, 1, 0.1];
         for (var drag = 0; drag < Drags; drag++)
         {
             var place = random.Place(50);
             var grid = random.Next(2) == 0;
             var step = steps[random.Next(steps.Length)];
-            var hand = new Hand(random.ViewOf(place.Position), new GizmoThing(place)) { Settings = new() { Steps = new(step, ToGrid: grid) } };
+            var hand = new Hand(random.ViewOf(place.Position), new GizmoThing(place)) { Settings = new() { Steps = new((float)step, ToGrid: grid) } };
             var length = hand.Length(place.Position);
             var index = random.Next(3);
             var plane = random.Next(2) == 0;
@@ -76,6 +76,14 @@ internal static class DragTests
                 Test.That(now == (float)(from + Math.Round((now - from) / step) * step), $"{now} is no step of {step} from {from}");
             }
             done++;
+        }
+        var flat = GizmoView.Flat(0, 0, 100, 100, 0, 1280, 720);
+        for (var tenths = 1; tenths < 60; tenths++)
+        {
+            var hand = new Hand(flat, new GizmoThing(GizmoPlace.Flat(new(0.013f, 0), 0, Vector2.One))) { Settings = new() { Steps = new(0.1f, ToGrid: true) } };
+            Test.That(hand.Press(new(690, 360), GizmoPart.MoveX), "the arrow is found");
+            hand.Frame(new(689 + tenths * 10, 360), true);
+            Test.That(hand[0].Position.X == (float)(tenths / 10.0), $"{hand[0].Position.X} is not {tenths} tenths as a file would have them");
         }
         Test.That(done > Drags / 3, $"only {done} drags were made");
     }
@@ -337,9 +345,57 @@ internal static class DragTests
         hand.View = GizmoView.Flat(50, 0, 1, 1, 0, 800, 600);
         hand.Frame(new(410, 300), true);
         Test.Near(hand[0].Position.X, 60, 1e-3, "a view that slides on takes what is held along");
+        var other = new GizmoThing(GizmoPlace.Flat(new(7, 7), 0, Vector2.One));
+        hand.Id = 5;
+        hand.Things = [other];
+        hand.Frame(new(430, 300), true);
+        Test.That(!hand.Gizmo.IsDragging && hand.Gizmo.WasDropped && hand[0] == other.Place, "other things under another id are not dragged on");
+        hand.Frame(new(430, 300), true);
+        Test.That(!hand.Gizmo.WasDropped, "which is said once");
+        foreach (var view in new[] { hand.View, GizmoView.Space(new(0, 0, 9), Quaternion.Identity, 1, 800, 600) })
+        {
+            hand.View = view;
+            hand.Things = [new(GizmoPlace.At(new(float.NaN, 1, 0)))];
+            hand.Frame(new(400, 300), false);
+            Test.That(hand.Part == null && hand.Gizmo.Marks.IsEmpty, "a thing that is nowhere has no handles");
+        }
         hand.Things = [];
         hand.Frame(new(410, 300), true);
         Test.That(!hand.Gizmo.IsDragging && hand.Gizmo.Marks.IsEmpty, "with nothing picked there is nothing to drag");
+    }
+
+    /// <summary>A click on a ball looks from there, or from behind when it is seen from there; a drag turns.</summary>
+    public static void TheCompassTurnsTheCamera()
+    {
+        Vector2 middle = new(700, 60);
+        var gizmo = new Gizmo();
+        GizmoLook Frame(in GizmoView view, Vector2 at, bool down)
+        {
+            gizmo.Begin(view, new(at, down));
+            var look = gizmo.Compass(9, middle);
+            gizmo.End();
+            return look;
+        }
+        var front = GizmoView.Space(new(0, 0, 9), Quaternion.Identity, 1, 800, 600);
+        Frame(front, middle, false);
+        Test.That(gizmo.Active?.Part == GizmoPart.LookZ && gizmo.WantsPointer, "z points at the camera");
+        Test.That(gizmo.Labels.Length == 3 && gizmo.Labels[^1].Text == "Z", "its letter is on top");
+        Frame(front, middle, true);
+        Test.That(Frame(front, middle, false).From == -Vector3.UnitZ, "the front again is the back");
+        Vector2 right = middle + new Vector2(24, 0), above = middle - new Vector2(0, 24);
+        Frame(front, right, true);
+        Test.That(Frame(front, right, false) is { From: var side, Phase: GizmoPhase.Finished } && side == Vector3.UnitX, "from the right");
+        Frame(front, above, true);
+        Frame(front, above, true);
+        var turned = Frame(front, above + new Vector2(10, 3), true).Turned + Frame(front, above + new Vector2(50, -20), true).Turned;
+        var last = Frame(front, above + new Vector2(60, 0), false);
+        Test.That(turned + last.Turned == new Vector2(60, 0) && last.From == null, "a drag turns by all it went, and is no click");
+        var aside = GizmoView.Space(new(0, 0, 9), Quaternion.CreateFromYawPitchRoll(MathF.PI / 4, 0, 0), 1, 800, 600);
+        Frame(aside, default, false);
+        Test.That(gizmo.Labels.Length == 3, "all three show aslant");
+        var behind = GizmoView.Space(new(0, 0, -9), Quaternion.CreateFromYawPitchRoll(MathF.PI, 0, 0), 1, 800, 600);
+        Frame(behind, middle, true);
+        Test.That(Frame(behind, middle, false).From == Vector3.UnitZ, "and from behind it is the front");
     }
 
     public static void SizesAreThePictures()

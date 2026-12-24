@@ -11,6 +11,7 @@ internal sealed class Hand(GizmoView view, params GizmoThing[] things)
     public GizmoSettings Settings = new();
     public GizmoPhase Phase;
     public GizmoPlace[] Before = [];
+    public long Id;
     public bool Uniform, Centered, Over = true;
 
     public GizmoPlace this[int at] => Things[at].Place;
@@ -20,7 +21,7 @@ internal sealed class Hand(GizmoView view, params GizmoThing[] things)
     public void Frame(Vector2 at, bool down, bool cancel = false)
     {
         Gizmo.Begin(View, new GizmoPointer(at, down, Over, cancel, Uniform, Centered));
-        var moved = Gizmo.Transform(Things, Settings);
+        var moved = Gizmo.Transform(Things, Settings, Id);
         (Phase, Before) = (moved.Phase, moved.Before.ToArray());
         for (var thing = 0; thing < Things.Length; thing++) Things[thing] = Things[thing] with { Place = moved.Places[thing] };
         Gizmo.End();

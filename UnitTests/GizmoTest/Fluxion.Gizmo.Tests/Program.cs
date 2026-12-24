@@ -28,7 +28,7 @@ Action[] tests =
 [
     DragTests.MoveFollowsAndNeverDrifts, DragTests.SnappingLandsOnSteps, DragTests.CancelPutsBack, DragTests.CarriedThingsMoveOnce,
     DragTests.NothingIsThrownAway, DragTests.TurnsAreCounted, DragTests.ScalingKeepsTheThing, DragTests.BoxHoldsTheFarSide,
-    DragTests.BoxInSpaceLandsOnTheGrid, DragTests.PressesAndKeys, DragTests.SizesAreThePictures,
+    DragTests.BoxInSpaceLandsOnTheGrid, DragTests.PressesAndKeys, DragTests.SizesAreThePictures, DragTests.TheCompassTurnsTheCamera,
     FieldTests.NumbersFollow, FieldTests.ConeAndDialTurnWithThePointer, FieldTests.PointsAndBoxes,
 ];
 var failed = 0;

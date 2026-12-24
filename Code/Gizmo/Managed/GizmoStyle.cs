@@ -27,14 +27,17 @@ public sealed record GizmoStyle
     public float DotRadius { get; init; } = 5;
     /// <summary>How far round a handle still counts as on it.</summary>
     public float Reach { get; init; } = 6;
-    public GizmoColor X { get; init; } = GizmoColor.Hex(0xFF7B7B);
-    public GizmoColor Y { get; init; } = GizmoColor.Hex(0xB9EC5C);
-    public GizmoColor Z { get; init; } = GizmoColor.Hex(0x74A9FF);
+    public GizmoColor X { get; init; } = GizmoColor.Hex(0xFF7D7D);
+    public GizmoColor Y { get; init; } = GizmoColor.Hex(0xC3EA6B);
+    public GizmoColor Z { get; init; } = GizmoColor.Hex(0x7FB4FF);
     public GizmoColor Handle { get; init; } = GizmoColor.Hex(0xFFFFFF);
     /// <summary>What the pointer is on.</summary>
     public GizmoColor Hot { get; init; } = GizmoColor.Hex(0xFFD84D);
     /// <summary>Round the dots, so that they show on a bright picture.</summary>
     public GizmoColor Edge { get; init; } = GizmoColor.Hex(0x101616);
+    /// <summary>Under the compass.</summary>
+    public GizmoColor Plate { get; init; } = GizmoColor.Hex(0x2C2F34) with { A = 215 };
+    public float CompassRadius { get; init; } = 33;
     /// <summary>How much of the other handles shows while one is dragged.</summary>
     public float Others { get; init; } = 0.3f;
 

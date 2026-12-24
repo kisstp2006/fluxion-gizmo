@@ -76,13 +76,16 @@ public readonly record struct GizmoView
     internal double UnitsAt(Exact3 point)
     {
         var depth = _perspective ? Exact3.Dot(point - _eye, _forward) : 1;
-        return depth < Nearest ? 0 : depth * (_halfWidth / Width + _halfHeight / Height);
+        return depth >= Nearest ? depth * (_halfWidth / Width + _halfHeight / Height) : 0;
     }
 
     /// <summary>One long, from <paramref name="point"/> to the camera.</summary>
     internal Exact3 Toward(Exact3 point) => _perspective ? (_eye - point).Direction ?? -_forward : -_forward;
 
     internal Exact3 Forward => _forward;
+
+    /// <summary>A direction as the camera sees it: to the right and down, one long when it is square to its look.</summary>
+    internal Vector2 Across(Exact3 direction) => new((float)Exact3.Dot(direction, _right), (float)-Exact3.Dot(direction, _up));
 
     /// <summary>From the camera to <paramref name="point"/>; without end for one without perspective.</summary>
     internal double DistanceTo(Exact3 point) => _perspective ? (point - _eye).Length : double.PositiveInfinity;
@@ -101,7 +104,7 @@ public readonly record struct GizmoView
     internal (double X, double Y)? Pixel(Exact3 point)
     {
         var seen = Seen(point);
-        return seen.Z < Nearest ? null : (seen.X / seen.Z, seen.Y / seen.Z);
+        return seen.Z >= Nearest && double.IsFinite(seen.X + seen.Y) ? (seen.X / seen.Z, seen.Y / seen.Z) : null;
     }
 
     /// <summary>The part of a line in front of the camera, in pixels.</summary>

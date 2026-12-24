@@ -64,7 +64,7 @@ internal static class FieldTests
                 ranges++;
             }
 
-            var cone = new GizmoCone(size, random.Between(0.3f, 2.5f));
+            var cone = new GizmoCone(size, random.Between(0.15f, 1.25f));
             var toward = random.Next(2) == 0 ? way : Vector3.Normalize(way * 0.1f + Vector3.UnitY);
             // The rim's dot is where the drawn cone says.
             var probe = new Gizmo();
@@ -74,9 +74,9 @@ internal static class FieldTests
             var dots = probe.Marks.ToArray().Where(mark => !mark.IsLine && mark.Color.R == 255).Select(mark => mark.A).Distinct().ToArray();
             if (dots.Length < 2) continue;
             var rim = dots[0];
-            if (Drag(view, cone, GizmoPart.Angle, rim, Pixel(view, middle + toward * size * 0.5f), cancel, (gizmo, value) => gizmo.Cone(1, middle, toward, value, field, field with { Most = MathF.PI })) is { } narrowed)
+            if (Drag(view, cone, GizmoPart.Angle, rim, Pixel(view, middle + toward * size * 0.5f), cancel, (gizmo, value) => gizmo.Cone(1, middle, toward, value, field, field with { Most = MathF.PI / 2 })) is { } narrowed)
             {
-                Test.That(narrowed.Reach == cone.Reach && narrowed.Angle >= 0 && narrowed.Angle <= MathF.PI, "the rim changes the width alone");
+                Test.That(narrowed.Reach == cone.Reach && narrowed.Angle >= 0 && narrowed.Angle <= MathF.PI / 2, "the rim changes the width alone");
                 angles++;
             }
             if (Drag(view, cone, GizmoPart.Reach, Pixel(view, middle + toward * size), Pixel(view, middle + toward * wanted), cancel, (gizmo, value) => gizmo.Cone(1, middle, toward, value, field, field)) is { } reached)
@@ -94,10 +94,10 @@ internal static class FieldTests
         var view = GizmoView.Space(new(0, 0, 10), Quaternion.Identity, 1, 1280, 720);
         var steps = new GizmoField("Cone", "", MathF.PI / 36, Most: MathF.PI);
         var reach = new GizmoField("Reach", " m", 0.5f);
-        var cone = new GizmoCone(3, MathF.PI / 3);
+        var cone = new GizmoCone(3, MathF.PI / 6);
         Vector3 Rim(double half) => new((float)Math.Sin(half) * 3, (float)-Math.Cos(half) * 3 + 1, 0);
         var wider = Drag(view, cone, GizmoPart.Angle, Pixel(view, Rim(Math.PI / 6)), Pixel(view, Rim(0.79)), false, (gizmo, value) => gizmo.Cone(1, new(0, 1, 0), -Vector3.UnitY, value, reach, steps));
-        Test.Near(wider!.Value.Angle, Math.PI / 2, 1e-5, "ninety degrees, on a step of five");
+        Test.Near(wider!.Value.Angle, Math.PI / 4, 1e-5, "forty-five degrees from its middle, on a step of five");
         var longer = Drag(view, cone, GizmoPart.Reach, Pixel(view, new(0, -2, 0)), Pixel(view, new(0, -8.6f, 0)), false, (gizmo, value) => gizmo.Cone(1, new(0, 1, 0), -Vector3.UnitY, value, reach, steps));
         Test.That(longer!.Value.Reach == 9.5f, $"nine and a half, on a step of a half, not {longer.Value.Reach}");
         var dial = Drag(view, 0f, GizmoPart.Angle, new(640 + 93 * 0.6f, 360), new(640, 360 - 93 * 0.6f), false, (gizmo, value) => gizmo.Angle(1, default, Vector3.UnitZ, Vector3.UnitX, value, steps));
@@ -137,6 +137,11 @@ internal static class FieldTests
         var flat = GizmoView.Flat(0, 0, 2, 2, 0, 800, 600);
         var grid = Drag(flat, new Vector3(3, 4, 0), GizmoPart.Point, new(406, 308), new(453, 341), false, (gizmo, value) => gizmo.Point(1, value, new("", " px", 16)));
         Test.That(grid == new Vector3(32, 16, 0), $"a stepped point is on the grid, not at {grid}");
+        var card = GizmoBox.Flat(new(-20, -20), new(20, 20));
+        GizmoBox? Sized(float end) => Drag(flat, card, GizmoPart.Right, new(440, 300), new(end, 300), false, (gizmo, value) => gizmo.Box(1, GizmoPlace.Origin, value, new("", " px", Least: 10, Most: 60)));
+        Test.That(Sized(700)!.Value.High.X == 40 && Sized(200)!.Value.High.X == -10, "a box keeps to its limits");
+        var strange = Drag(flat, 5f, GizmoPart.Radius, new(410, 300), new(500, 300), false, (gizmo, value) => gizmo.Radius(1, default, value, new("", "", Least: 8, Most: 2)));
+        Test.That(strange == 8, "limits the wrong way round break nothing");
     }
 
     private static Vector3 Ray(in GizmoView view, Vector3 at)

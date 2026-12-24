@@ -29,7 +29,9 @@ public sealed partial class Gizmo
 
     /// <summary>The handles of the picked things, as many as there are: they are dragged as one, and only the topmost
     /// are moved. The places that come back are the world's; write those of the topmost things and leave the carried
-    /// ones, which follow by themselves.</summary>
+    /// ones, which follow by themselves.
+    /// <para>Give another <paramref name="id"/> when other things are picked: a drag that is going on would else go on with
+    /// the new ones, from where the old ones were.</para></summary>
     public GizmoMove Transform(ReadOnlySpan<GizmoThing> things, in GizmoSettings settings, long id = 0)
     {
         if (_places.Length < things.Length) _places = new GizmoPlace[Math.Max(things.Length, _places.Length * 2)];
@@ -81,7 +83,7 @@ public sealed partial class Gizmo
             }
         }
         var units = _view.UnitsAt(stands);
-        if (units <= 0) return null;
+        if (!(units > 0)) return null;
         return new Rig(stands, settings.Space == GizmoSpace.Local ? active.Rotation : Quaternion.Identity, active.Rotation, units * Size, _view.Toward(stands));
     }
 
@@ -139,14 +141,14 @@ public sealed partial class Gizmo
         {
             case GizmoPart.MoveX or GizmoPart.MoveY or GizmoPart.MoveZ:
             {
-                var travelled = still ? 0 : OnStep(rig, axis, Travelled(drag), settings);
+                var travelled = still ? 0 : OnStep(rig, axis, Travelled(drag), steps);
                 Say(drag.Handle, AxisName(axis), travelled, settings.Unit, DecimalsFor(rig.Middle, steps.Move));
                 return Moved(drag, things, drag.Axis * travelled);
             }
             case GizmoPart.MoveYZ or GizmoPart.MoveZX or GizmoPart.MoveXY or GizmoPart.MoveView or GizmoPart.Inside:
             {
                 var slid = still ? default : Slid(drag);
-                if (steps.Move > 0 && !still) slid = OnSteps(rig, part, slid, settings);
+                if (steps.Move > 0 && !still) slid = OnSteps(rig, part, slid, steps);
                 for (var along = 0; along < (_view.IsFlat ? 2 : 3); along++)
                 {
                     if (part is GizmoPart.MoveView or GizmoPart.Inside || along != axis)
@@ -180,7 +182,7 @@ public sealed partial class Gizmo
                 return rig.Middle;
             }
             default:
-                if (!still) drag.BoxNow = Reshaped(drag, steps.Move, steps.ToGrid, _pointer.Centered);
+                if (!still) drag.BoxNow = Reshaped(drag, new GizmoField(Step: steps.Move), steps.ToGrid, _pointer.Centered);
                 FitBox(drag, things);
                 SayBox(drag.Handle, drag.Frame, drag.BoxNow, settings.Unit, DecimalsFor(rig.Middle, steps.Move));
                 return settings.Pivot == GizmoPivot.Origin ? drag.Places[ActiveOf(things.Length, settings)].Position : rig.Middle;
@@ -189,26 +191,25 @@ public sealed partial class Gizmo
 
     private Exact3 Every(double factor) => new(factor, factor, _view.IsFlat ? 1 : factor);
 
-    private static double OnStep(in Rig rig, int axis, double travelled, in GizmoSettings settings)
+    private static double OnStep(in Rig rig, int axis, double travelled, in GizmoSteps steps)
     {
-        var steps = settings.Steps;
-        if (!steps.ToGrid || settings.Space == GizmoSpace.Local) return Stepped(travelled, steps.Move);
+        if (!steps.ToGrid || !rig.Axes.IsIdentity) return Stepped(travelled, steps.Move);
         return Stepped(rig.Middle[axis] + travelled, steps.Move) - (steps.Move > 0 ? rig.Middle[axis] : 0);
     }
 
-    private Exact3 OnSteps(in Rig rig, GizmoPart part, Exact3 slid, in GizmoSettings settings)
+    private Exact3 OnSteps(in Rig rig, GizmoPart part, Exact3 slid, in GizmoSteps steps)
     {
         var stepped = default(Exact3);
         for (var axis = 0; axis < (_view.IsFlat ? 2 : 3); axis++)
         {
             if (part is GizmoPart.MoveView or GizmoPart.Inside || axis != AxisOf(part))
-                stepped += rig.Axis(axis) * OnStep(rig, axis, Exact3.Dot(slid, rig.Axis(axis)), settings);
+                stepped += rig.Axis(axis) * OnStep(rig, axis, Exact3.Dot(slid, rig.Axis(axis)), steps);
         }
         return stepped;
     }
 
     /// <summary>A factor on its steps away from one, and never so near to nought that the thing is lost.</summary>
-    private static double Factor(double factor, double step)
+    private static double Factor(double factor, float step)
     {
         var stepped = 1 + Stepped(factor - 1, step);
         var least = step > 0 ? step : LeastFactor;
