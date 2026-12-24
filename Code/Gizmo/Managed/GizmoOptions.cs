@@ -48,6 +48,8 @@ public readonly record struct GizmoSettings()
     /// <summary>What <see cref="GizmoTool.Box"/> drags: round one thing, in that thing's own space before its scale;
     /// round several, in the world.</summary>
     public GizmoBox? Box { get; init; }
+    /// <summary>Off where a turn means nothing: a box is then not turned by its corners.</summary>
+    public bool CanTurn { get; init; } = true;
     /// <summary>Written after a distance.</summary>
     public string Unit { get; init; } = " m";
 }
@@ -69,6 +71,8 @@ public readonly record struct GizmoField(string Label = "", string Unit = "", fl
 {
     /// <summary>The handle's own colour; <see cref="GizmoStyle.Handle"/> when it is not given.</summary>
     public GizmoColor? Color { get; init; }
+    /// <summary>A cone's angle is written from edge to edge, twice what it is from the middle to the edge. It stays as it is in all else.</summary>
+    public bool IsWrittenWhole { get; init; }
 }
 
 public enum GizmoPhase

@@ -300,7 +300,7 @@ public sealed partial class Gizmo
             var drag = _drag is { } going && going.Handle.Id == id ? going : null;
             var reshapes = drag is { Handle.Part: >= GizmoPart.Left and <= GizmoPart.BottomLeft };
             var frame = reshapes ? drag!.Frame : drag != null && !FrameIsThing(things) ? Carried(drag, rig) : FrameOf(places, things);
-            DrawBox(id, frame, reshapes ? drag!.BoxNow : drag?.Box ?? box, null, drag);
+            DrawBox(id, frame, reshapes ? drag!.BoxNow : drag?.Box ?? box, null, drag, settings.CanTurn);
             return;
         }
         var (moves, turns, scales) = (tool is GizmoTool.Move or GizmoTool.All, tool is GizmoTool.Turn or GizmoTool.All, tool is GizmoTool.Scale or GizmoTool.All);

@@ -14,6 +14,9 @@ public readonly record struct GizmoColor(byte R, byte G, byte B, byte A = 255)
 public readonly record struct GizmoMark(Vector2 A, Vector2 B, Vector2 C, float Width, GizmoColor Color)
 {
     public bool IsLine => Width > 0;
+    /// <summary>It is a slice of a round area about <see cref="A"/>, so that its edge from <see cref="B"/> to <see cref="C"/> can be drawn smooth; the
+    /// other two are within the area.</summary>
+    public bool IsSlice { get; init; }
 }
 
 /// <summary>How the handles look. Every size is in pixels at a scale of one.</summary>

@@ -100,6 +100,19 @@ internal static class FieldTests
         Test.Near(wider!.Value.Angle, Math.PI / 4, 1e-5, "forty-five degrees from its middle, on a step of five");
         var longer = Drag(view, cone, GizmoPart.Reach, Pixel(view, new(0, -2, 0)), Pixel(view, new(0, -8.6f, 0)), false, (gizmo, value) => gizmo.Cone(1, new(0, 1, 0), -Vector3.UnitY, value, reach, steps));
         Test.That(longer!.Value.Reach == 9.5f, $"nine and a half, on a step of a half, not {longer.Value.Reach}");
+        // From above its rim is dragged by the near side too.
+        var above = GizmoView.Space(new(0, 8, 8), Quaternion.CreateFromAxisAngle(Vector3.UnitX, -MathF.PI / 4), 1, 1280, 720);
+        var foot = 1 - 3 * MathF.Cos(MathF.PI / 6);
+        var nearer = Drag(above, cone, GizmoPart.Angle, Pixel(above, new(0, foot, 1.5f)), Pixel(above, new(0, foot, 1 - foot)), false, (gizmo, value) => gizmo.Cone(1, new(0, 1, 0), -Vector3.UnitY, value, reach, steps));
+        Test.Near(nearer!.Value.Angle, Math.PI / 4, 1e-5, "the dot on the near side widens it");
+        var probe = new Gizmo();
+        for (var frame = 0; frame < 2; frame++)
+        {
+            probe.Begin(above, new(Pixel(above, new(0, foot, 1.5f)), false));
+            probe.Cone(1, new(0, 1, 0), -Vector3.UnitY, cone, reach, steps with { IsWrittenWhole = true });
+            probe.End();
+        }
+        Test.That(probe.Text == "Reach 3.0 m  Cone 60\u00B0", $"from edge to edge, not {probe.Text}");
         var dial = Drag(view, 0f, GizmoPart.Angle, new(640 + 93 * 0.6f, 360), new(640, 360 - 93 * 0.6f), false, (gizmo, value) => gizmo.Angle(1, default, Vector3.UnitZ, Vector3.UnitX, value, steps));
         Test.Near(dial!.Value, Math.PI / 2, 1e-5, "a dial's quarter turn");
     }

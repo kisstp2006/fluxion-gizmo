@@ -168,8 +168,8 @@ public sealed partial class Gizmo
         Draw(Ring.Whole(middle + toward * (radius * sine), toward, radius * Math.Sqrt(1 - sine * sine)), FieldLine, tint);
     }
 
-    /// <summary>A cone from <paramref name="tip"/>: the dot in its middle drags how far it goes, those at its rim how
-    /// wide it is.</summary>
+    /// <summary>A cone from <paramref name="tip"/>: the dot in its middle drags how far it goes, those at its rim, one at each
+    /// side and one on the near side, how wide it is.</summary>
     public GizmoAnswer<GizmoCone> Cone(long id, Vector3 tip, Vector3 direction, GizmoCone cone, in GizmoField reach, in GizmoField angle)
     {
         var way = ((Exact3)direction).Direction ?? -Exact3.UnitZ;
@@ -204,6 +204,12 @@ public sealed partial class Gizmo
         foreach (var rim in (ReadOnlySpan<Exact3>)[side, -side, up, -up]) Line(tip, middle + rim * (now.Reach * sine), 1, line);
         Dot(new(id, GizmoPart.Angle), middle + side * (now.Reach * sine), color);
         Dot(new(id, GizmoPart.Angle), middle - side * (now.Reach * sine), color);
+        // The dot on the near side stands between those two. Seen straight from beside the cone it would lie on its middle line, and is left out.
+        var near = NearRim(_view, tip, way, side);
+        var (rimDot, onRim) = (new GizmoHandle(id, GizmoPart.Angle), middle + near * (now.Reach * sine));
+        if (Alpha(rimDot, LineSeen(onRim, near, _view.UnitsAt(onRim) * Size)) is > 0 and var strength) Dot(rimDot, onRim, color, strength);
+        // How far it reaches is dragged along its middle.
+        Line(tip, tip + way * now.Reach, 1, Plain(none, color, 0.55f));
         DrawReach(id, tip, way, now.Reach, color);
         foreach (var handle in (ReadOnlySpan<GizmoHandle>)[new(id, GizmoPart.Reach), new(id, GizmoPart.Angle)])
         {
@@ -216,13 +222,18 @@ public sealed partial class Gizmo
     /// <summary>Square to the cone and to the camera's look, so that the rim's dots stand at its sides as seen.</summary>
     private Exact3 SideOf(in GizmoView view, Exact3 tip, Exact3 way) => Exact3.Cross(way, view.Toward(tip)) is var side && side.Length > EdgeOn ? side.Direction!.Value : way.Beside;
 
+    /// <summary>The way out to the rim that is turned to the camera.</summary>
+    private static Exact3 NearRim(in GizmoView view, Exact3 tip, Exact3 way, Exact3 side) => Exact3.Cross(way, side) is var up && Exact3.Dot(up, view.Toward(tip)) < 0 ? -up : up;
+
     private bool GrabRim(Drag drag, Exact3 tip, Exact3 way, GizmoCone cone)
     {
         var side = SideOf(_pressView, tip, way);
         var (sine, cosine) = Math.SinCos(cone.Angle);
         var middle = tip + way * (cone.Reach * cosine);
         double AwayFrom(Exact3 at) => _pressView.PixelOf((Vector3)at) is { } pixel ? Vector2.Distance(pixel, _press) : double.MaxValue;
-        if (AwayFrom(middle - side * (cone.Reach * sine)) < AwayFrom(middle + side * (cone.Reach * sine))) side = -side;
+        var (seen, outward) = (side, cone.Reach * sine);
+        foreach (var other in (ReadOnlySpan<Exact3>)[-seen, NearRim(_pressView, tip, way, seen)])
+            if (AwayFrom(middle + other * outward) < AwayFrom(middle + side * outward)) side = other;
         drag.Side = side;
         var across = Exact3.Cross(way, side);
         if (Math.Abs(Exact3.Dot(across, _pressView.Toward(tip))) > EdgeOn) return GrabPlane(drag, tip, across);
@@ -247,7 +258,7 @@ public sealed partial class Gizmo
     private void SayAngle(GizmoHandle handle, double radians, in GizmoField field)
     {
         var degrees = field.Step * 180 / Math.PI;
-        Say(handle, field.Label, radians * 180 / Math.PI, "\u00B0", field.Step > 0 && Math.Abs(degrees - Math.Round(degrees)) > 1e-3 || field.Step <= 0 && _drag?.Handle == handle ? 1 : 0);
+        Say(handle, field.Label, radians * 180 / Math.PI * (field.IsWrittenWhole ? 2 : 1), "\u00B0", field.Step > 0 && Math.Abs(degrees - Math.Round(degrees)) > 1e-3 || field.Step <= 0 && _drag?.Handle == handle ? 1 : 0);
     }
 
     /// <summary>A dial about <paramref name="axis"/> that turns an angle, counted from <paramref name="zero"/> and past

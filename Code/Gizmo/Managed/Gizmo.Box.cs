@@ -150,7 +150,7 @@ public sealed partial class Gizmo
 
     /// <summary>A box with its handles. One that is only a field's box has no inside to move and no corners to turn
     /// by.</summary>
-    private void DrawBox(long id, in GizmoPlace frame, in GizmoBox box, GizmoColor? own, Drag? drag)
+    private void DrawBox(long id, in GizmoPlace frame, in GizmoBox box, GizmoColor? own, Drag? drag, bool canTurn = true)
     {
         var (color, none) = (own ?? Style.Handle, new GizmoHandle(id, GizmoPart.None));
         if (!_view.IsFlat)
@@ -192,7 +192,7 @@ public sealed partial class Gizmo
         {
             Dot(new(id, FlatSides[at]), (corners[at] + corners[(at + 1) % 4]) * 0.5, color, square: true);
             Dot(new(id, FlatCorners[at]), corners[at], color, square: true);
-            if (own == null && outside && Vector2.Distance(_pointer.At, pixels[at]) < (Style.DotRadius + TurnZone) * Style.Scale) Offer(new(id, GizmoPart.Around), Rank.Zone, 0);
+            if (own == null && canTurn && outside && Vector2.Distance(_pointer.At, pixels[at]) < (Style.DotRadius + TurnZone) * Style.Scale) Offer(new(id, GizmoPart.Around), Rank.Zone, 0);
         }
         if (own == null && drag?.Handle.Part == GizmoPart.Around)
         {

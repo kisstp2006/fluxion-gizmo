@@ -121,7 +121,7 @@ public sealed partial class Gizmo
         {
             var (sine, cosine) = MathF.SinCos(MathF.Tau * piece / pieces);
             var next = middle + new Vector2(cosine, sine) * radius;
-            Mark(new(middle, before, next, 0, default), tint);
+            Mark(new(middle, before, next, 0, default) { IsSlice = true }, tint);
             before = next;
         }
     }
